@@ -1,6 +1,6 @@
 var AppConfig = {
   VERSION: '1.0.0',
-  DEFAULT_GAS_URL: 'https://script.google.com/macros/s/AKfycbxM2oefHuJZbJj2g-4jpvyrgRtQpI4sJJFJ2Br_B3zO7Kca0mNK89xS7grB7TmsCsyk/exec',
+  DEFAULT_GAS_URL: '',
   STORAGE: {
     GAS_URL: 'gas_web_app_url',
     PENDING: 'pending_ops_v1',
