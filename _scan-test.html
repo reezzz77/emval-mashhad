@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تست اسکنر</title>
+<style>
+  body { background:#0f172a; color:#e2e8f0; font-family:monospace,sans-serif; padding:14px; }
+  pre { white-space:pre-wrap; line-height:1.6; font-size:13px; }
+  .ok { color:#22c55e; } .bad { color:#ef4444; } .h { color:#3b82f6; font-weight:bold; }
+  img { max-width:160px; border:1px solid #334155; margin:4px; border-radius:8px; }
+</style>
+</head>
+<body>
+<pre id="out">در حال اجرا...</pre>
+<div id="imgs"></div>
+<script src="vendor/tesseract/tesseract.min.js"></script>
+<script src="js/camera.js"></script>
+<script>
+var KNOWN = ['1001', '1002', '1003', '1004', '2001'];
+window.mergedAssets = function () { return KNOWN.map(function (c) { return { code: c }; }); };
+
+var out = document.getElementById('out');
+var lines = [];
+function log(s) { lines.push(s); out.innerHTML = lines.join('\n'); }
+function section(t) { log('<span class="h">' + t + '</span>'); }
+function check(name, cond, extra) {
+  log('  ' + (cond ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>') + ' ' + name + (extra !== undefined ? ' → ' + extra : ''));
+  return cond;
+}
+
+function toDataUrl(url) {
+  return fetch(url).then(function (r) { return r.blob(); }).then(function (b) {
+    return new Promise(function (res) {
+      var fr = new FileReader();
+      fr.onload = function () { res(fr.result); };
+      fr.readAsDataURL(b);
+    });
+  });
+}
+
+async function run() {
+  var results = [];
+  section('پشتیبانی مرورگر');
+  log('  BarcodeDetector: ' + ('BarcodeDetector' in window ? 'دارد' : 'ندارد'));
+  log('  Tesseract: ' + (typeof Tesseract !== 'undefined' ? 'دارد' : 'ندارد'));
+  log('');
+
+  var fixtures = [
+    { file: 'tools/fixtures/label-clean.png', want: '1002' },
+    { file: 'tools/fixtures/label-mixed.png', want: '1003' },
+    { file: 'tools/fixtures/label-noisy.png', want: '1001' },
+  ];
+
+  for (var i = 0; i < fixtures.length; i++) {
+    var f = fixtures[i];
+    section(f.file);
+    var t0 = Date.now();
+    var dataUrl = await toDataUrl(f.file);
+    var img = document.getElementById('imgs');
+    img.innerHTML += '<img src="' + dataUrl + '">';
+    var text = '';
+    try { text = await Camera.ocr(dataUrl); } catch (e) { text = 'ERR ' + e.message; }
+    var cands = Camera.candidates(text);
+    var ms = Date.now() - t0;
+    log('  OCR خام: ' + JSON.stringify(text.replace(/\s+/g, ' ').trim().slice(0, 120)));
+    log('  کاندیدها: ' + JSON.stringify(cands));
+    log('  زمان: ' + ms + 'ms');
+    var top = cands.length ? cands[0].code : '';
+    check('کد درست = ' + f.want, top === f.want, 'گرفتیم: ' + top);
+    results.push(top === f.want);
+    log('');
+  }
+
+  var passed = results.filter(Boolean).length;
+  log('<span class="' + (passed === results.length ? 'ok' : 'bad') + '">' +
+    passed + '/' + results.length + ' fixture درست خوانده شد</span>');
+  document.title = passed === results.length ? 'PASS ' + passed : 'FAIL ' + (results.length - passed);
+
+  // تشخیص بارکد اگر مرورگر پشتیبانی کند
+  if ('BarcodeDetector' in window) {
+    section('بارکد');
+    try {
+      var fmts = await BarcodeDetector.getSupportedFormats();
+      log('  فرمت‌ها: ' + fmts.join(', '));
+    } catch (e) { log('  خطا: ' + e.message); }
+  }
+}
+
+run().catch(function (e) {
+  out.textContent = 'ERROR: ' + e.message + '\n' + e.stack;
+  document.title = 'ERROR';
+});
+</script>
+</body>
+</html>

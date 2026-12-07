@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="وب اپ جمع داری و اموال گردانی مشهد">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="اموال">
+  <title>اموال گردانی مشهد</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-96.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-title"><span class="app-logo">📦</span><span>اموال گردانی مشهد</span></div>
+    <div class="header-actions">
+      <button id="btn-sync-badge" class="badge-btn" hidden><span id="sync-count">0</span> ارسال نشده</button>
+      <button id="btn-settings" class="icon-btn" title="تنظیمات">⚙️</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-settings" class="view" hidden>
+      <div class="card">
+        <h2>تنظیمات اتصال</h2>
+        <p class="hint">آدرس Web App مربوط به Google Apps Script (فایل Code.gs) را وارد کنید.</p>
+        <label class="field-label" for="input-gas-url">GAS Web App URL</label>
+        <input id="input-gas-url" type="url" inputmode="url" dir="ltr" placeholder="https://script.google.com/macros/s/XXXX/exec">
+        <div class="row-btns">
+          <button id="btn-save-url" class="btn btn-primary">ذخیره</button>
+          <button id="btn-test-url" class="btn btn-secondary">تست اتصال</button>
+        </div>
+        <p id="settings-status" class="status-line"></p>
+        <hr>
+        <h3>راهنمای نصب سریع</h3>
+        <ol class="help-list">
+          <li>در Google Sheets: منوی Extensions ← Apps Script</li>
+          <li>محتویات فایل Code.gs را جایگزین کنید.</li>
+          <li>Deploy ← New deployment ← Web app (Execute as: Me — Who has access: Anyone)</li>
+          <li>آدرس /exec را کپی و در کادر بالا ذخیره کنید.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="view-login" class="view" hidden>
+      <div class="login-wrap">
+        <div class="card">
+          <h2>ورود با کد پرسنلی</h2>
+          <label class="field-label" for="input-personnel">کد پرسنلی</label>
+          <input id="input-personnel" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="مثلاً 6004">
+          <button id="btn-login" class="btn btn-primary btn-big">ورود و مشاهده اموال</button>
+          <div class="divider">یا انتخاب از لیست امین اموال</div>
+          <label class="field-label" for="input-custodian-search">جستجوی نام / کد / محل</label>
+          <input id="input-custodian-search" type="text" placeholder="تایپ کنید...">
+          <div id="custodian-list" class="custodian-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-dashboard" class="view" hidden>
+      <div class="quick-entry">
+        <div class="quick-row">
+          <button id="btn-camera" class="btn btn-camera" title="عکس گرفتن">📷</button>
+          <input id="input-asset-code" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="کد اموال..." class="quick-input" dir="ltr">
+          <button id="btn-submit-code" class="btn btn-quick">ثبت</button>
+        </div>
+      </div>
+      <input id="input-camera" type="file" accept="image/*" capture="environment" hidden>
+
+      <div id="summary-card" class="card summary-card"></div>
+
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-filter="all">همه</button>
+        <button class="tab" data-filter="remaining">باقیمانده</button>
+        <button class="tab" data-filter="confirmed">تأیید شده</button>
+        <button class="tab" data-filter="discrepancy">مغایرت/خراب</button>
+      </div>
+
+      <div class="sub-filter-row">
+        <label class="field-label-inline" for="select-subfilter">فیلتر محل/بخش:</label>
+        <select id="select-subfilter" class="select"><option value="all">همه</option></select>
+      </div>
+
+      <div id="asset-list" class="asset-list"></div>
+    </section>
+  </main>
+
+  <div class="sync-bar" id="sync-bar">
+    <span id="sync-bar-text">۰ تغییر ارسال نشده</span>
+    <button id="btn-sync" class="btn btn-sync">ذخیره در گوگل شیت (Sync)</button>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="vendor/tesseract/tesseract.min.js"></script>
+  <script src="js/camera.js"></script>
+</body>
+</html>
